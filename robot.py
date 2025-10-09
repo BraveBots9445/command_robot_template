@@ -38,9 +38,9 @@ class MyRobot(wpilib.TimedRobot):
             -self.controller.getLeftY(), -self.controller.getRightX()
         )
         if self.controller.getBButton():
-            self.robotDrive.arcadeDrive(0.5, -0.5, False)
+            self.robotDrive.tankDrive(0.5, 0, False)
         if self.controller.getXButton():
-            self.robotDrive.arcadeDrive(-0.5, 0.5, False)
+            self.robotDrive.tankDrive(0, 0.5, False)
     def teleopExit(self):
         self.table.putString("output","teleopExit")
     def testInit(self):
