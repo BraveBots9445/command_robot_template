@@ -1,42 +1,76 @@
-# TODO: insert robot code here
+from commands2 import Command, CommandScheduler
+from wpilib import DriverStation, TimedRobot, DataLogManager, RobotBase
 import wpilib
 
-from commands2 import CommandScheduler, Command
+from phoenix6.signal_logger import SignalLogger
 
 from robotcontainer import RobotContainer
 
 
-class MyRobot(wpilib.TimedRobot):
-    autonomous_command: Command
+class Robot(TimedRobot):
+    m_autonomousCommand: Command
+    m_robotContainer: RobotContainer
 
+    # Initialize Robot
     def robotInit(self):
-        self.robot_container = RobotContainer()
+        DriverStation.silenceJoystickConnectionWarning(True)
+        if RobotBase.isReal():
+            DataLogManager.start()
+            DriverStation.startDataLog(DataLogManager.getLog())
+        else:
+            SignalLogger.set_path("./.logs/sim")
+            SignalLogger.stop()
+        self.m_robotContainer = RobotContainer()
 
     def robotPeriodic(self) -> None:
         CommandScheduler.getInstance().run()
 
     def autonomousInit(self):
-        self.autonomous_command = self.robot_container.get_autonomous_command()
-        self.autonomous_command.schedule()
+        self.m_autonomousCommand = self.m_robotContainer.get_auto_command()
 
-    def autonomousPeriodic(self): ...
+        CommandScheduler.getInstance().schedule(self.m_autonomousCommand)
+
+    def autonomousPeriodic(self):
+        pass
 
     def autonomousExit(self):
-        self.autonomous_command.cancel()
+        if self.m_autonomousCommand:
+            self.m_autonomousCommand.cancel()
 
+    # Teleop Robot Functions
     def teleopInit(self):
-        self.robot_container.set_teleop_bindings()
+        if self.m_robotContainer is not None:
+            self.m_robotContainer.set_teleop_bindings()
 
-    def teleopPeriodic(self): ...
+    def teleopPeriodic(self):
+        pass
 
-    def teleopExit(self): ...
+    def teleopExit(self):
+        pass
 
-    def testInit(self): ...
+    # Test Robot Functions
+    def testInit(self) -> None:
+        self.m_robotContainer.set_test_bindings()
 
-    def testPeriodic(self): ...
+    def testPeriodic(self):
+        pass
 
-    def testExit(self): ...
+    def testExit(self):
+        pass
 
+    # Disabled Robot Functions
+    def disabledInit(self):
+        pass
 
-if __name__ == "__main__":
-    wpilib.run(MyRobot)
+    def disabledPeriodic(self) -> None:
+        pass
+
+    def disabledExit(self):
+        pass
+
+    # Simulation Robot Functions
+    def _simulationInit(self) -> None:
+        pass
+
+    def _simulationPeriodic(self) -> None:
+        pass

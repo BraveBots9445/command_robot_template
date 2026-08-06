@@ -1,9 +1,0 @@
-from commands2 import Subsystem
-
-
-class SampleSubsystem(Subsystem):
-    def __init__(self): ...
-
-    def periodic(self) -> None: ...
-
-    def simulationPeriodic(self) -> None: ...
