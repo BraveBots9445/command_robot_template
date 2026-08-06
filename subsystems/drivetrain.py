@@ -8,7 +8,7 @@ from typing import Callable, overload
 from wpilib import DriverStation, Notifier, RobotController
 from wpilib.sysid import SysIdRoutineLog
 from wpimath.geometry import Pose2d, Rotation2d
-from wpimath.kinematics import ChassisSpeeds
+from wpimath.units import radiansToDegrees
 
 
 class CommandSwerveDrivetrain(Subsystem, swerve.SwerveDrivetrain):
@@ -16,6 +16,16 @@ class CommandSwerveDrivetrain(Subsystem, swerve.SwerveDrivetrain):
     Class that extends the Phoenix 6 SwerveDrivetrain class and implements
     Subsystem so it can easily be used in command-based projects.
     """
+
+    _nom_max_speed: units.meters_per_second = 3.5
+    """Nominal maximum speed of the robot in meters per second"""
+    _nom_max_angular_rate: units.radians_per_second = 2 * math.pi
+    """Nominal maximum angular rate of the robot in radians per second"""
+
+    _curr_max_speed: units.meters_per_second = 3.25
+    """Current maximum speed of the robot in meters per second"""
+    _curr_max_angular_rate: units.radians_per_second = 1.5 * math.pi
+    """Current maximum angular rate of the robot in radians per second"""
 
     _SIM_LOOP_PERIOD: units.second = 0.005
 
@@ -255,9 +265,7 @@ class CommandSwerveDrivetrain(Subsystem, swerve.SwerveDrivetrain):
             lambda: self.get_state().speeds,  # Supplier of current robot speeds
             # Consumer of ChassisSpeeds and feedforwards to drive the robot
             lambda speeds, feedforwards: self.set_control(
-                self._apply_robot_speeds.with_speeds(
-                    ChassisSpeeds(speeds.vx / 3, speeds.vy / 3, speeds.omega / 3)
-                )
+                self._apply_robot_speeds.with_speeds(speeds)
                 .with_wheel_force_feedforwards_x(
                     feedforwards.robotRelativeForcesXNewtons
                 )
@@ -267,9 +275,9 @@ class CommandSwerveDrivetrain(Subsystem, swerve.SwerveDrivetrain):
             ),
             PPHolonomicDriveController(
                 # PID constants for translation
-                PIDConstants(0.2, 0.0, 0.0),
+                PIDConstants(3, 0.0, 0),
                 # PID constants for rotation
-                PIDConstants(0.3, 0.0, 0),
+                PIDConstants(3, 0.0, 0),
             ),
             config,
             # Assume the path needs to be flipped for Red vs Blue, this is normally the case
@@ -373,3 +381,57 @@ class CommandSwerveDrivetrain(Subsystem, swerve.SwerveDrivetrain):
             utils.fpga_to_current_time(timestamp),
             vision_measurement_std_devs,
         )
+
+    def setMaxSpeed(self, max_speed: units.meters_per_second) -> None:
+        """
+        Sets the maximum speed of the robot.
+
+        :param max_speed: The maximum speed of the robot in meters per second
+        :type max_speed:  units.meters_per_second
+        """
+        self._curr_max_speed = max_speed
+
+    def setMaxAngularRate(self, max_angular_rate: units.radians_per_second) -> None:
+        """
+        Sets the maximum angular rate of the robot.
+
+        :param max_angular_rate: The maximum angular rate of the robot in radians per second
+        :type max_angular_rate:  units.radians_per_second
+        """
+        self._max_angular_rate = max_angular_rate
+
+    def resetMaxSpeed(self) -> None:
+        """
+        Resets the maximum speed and angular rate of the robot to their nominal values.
+        """
+        self._curr_max_speed = self._nom_max_speed
+
+    def resetMaxAngularRate(self) -> None:
+        """
+        Resets the maximum angular rate of the robot to its nominal value.
+        """
+        self._curr_max_angular_rate = self._nom_max_angular_rate
+
+    def getMaxSpeed(self) -> units.meters_per_second:
+        """
+        Gets the current maximum speed of the robot.
+
+        :return: The current maximum speed of the robot in meters per second
+        :rtype: units.meters_per_second
+        """
+        return self._curr_max_speed
+
+    def getMaxAngularRate(self) -> units.radians_per_second:
+        """
+        Gets the current maximum angular rate of the robot.
+
+        :return: The current maximum angular rate of the robot in radians per second
+        :rtype: units.radians_per_second
+        """
+        return self._curr_max_angular_rate
+
+    def getMaxAngularRateDeg(self) -> units.degrees_per_second:
+        """
+        Gets the current maximum angular rate of the robot in degrees per second.
+        """
+        return radiansToDegrees(self.getMaxAngularRate())
