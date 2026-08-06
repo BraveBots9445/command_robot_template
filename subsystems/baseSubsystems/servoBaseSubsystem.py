@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from wpilib.simulation import ElevatorSim, SingleJointedArmSim, DCMotorSim
+from wpilib.simulation import ElevatorSim, SingleJointedArmSim
 
 from wpiutil.wpistruct import make_wpistruct
 
